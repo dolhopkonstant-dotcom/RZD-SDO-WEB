@@ -1,1 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>RZD SDO AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#191919;border-bottom:2px solid #c8202e;padding:16px;display:flex;align-items:center;gap:12px}
+.logo{background:#c8202e;padding:12px;border-radius:10px;font-size:22px}
+h2,h3,p{margin-top:0}
+header h2{margin:0;font-size:19px}
+header small{color:#aaa}
+main{max-width:760px;margin:auto;padding:18px}
+.welcome{text-align:center;margin:35px 0}
+.welcome h1{font-size:26px;margin-bottom:8px}
+.welcome p{color:#999;font-size:14px}
+.panel,.answer{background:#191919;border:1px solid #333;border-radius:15px;padding:15px;margin-bottom:16px}
+textarea{width:100%;height:100px;background:none;border:0;outline:0;color:white;resize:vertical;font-size:16px;font-family:inherit}
+textarea::placeholder{color:#777}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tools-left{display:flex;gap:7px}
+button{border:0;border-radius:9px;padding:11px 13px;background:#303030;color:white;cursor:pointer}
+.send{background:#c8202e;font-weight:bold}
+button:disabled{opacity:.5}
+#file{display:none}
+#preview{display:none;max-width:100%;max-height:180px;margin-top:12px;border-radius:10px}
+.answer{display:none;line-height:1.6;white-space:pre-wrap}
+.answer h3{color:#ef454f;margin-bottom:10px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}
+.section-title h3{font-size:16px;margin:0}
+.history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #333;font-size:13px}
+.history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delete{background:none;color:#ff737b;padding:7px}
+#historyList{display:none}
+#learn{display:none}
+.learn-card{background:#222;padding:13px;border-radius:10px;margin:10px 0}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🚂</div>
+<div><h2>RZD SDO AI</h2><small>Умный помощник машиниста</small></div>
+</header>
+<main>
+<div class="welcome">
+<h1>Чем помочь сегодня?</h1>
+<p>Задавай вопросы, прикрепляй фото или используй голос.</p>
+</div>
+
+<div class="panel">
+<textarea id="question" placeholder="Напиши свой вопрос по СДО РЖД..."></textarea>
+<img id="preview" alt="Предпросмотр фотографии">
+<div class="tools">
+<div class="tools-left">
+<button onclick="document.getElementById('file').click()">📷 Фото</button>
+<button onclick="voiceInput()">🎙️ Голос</button>
+</div>
+<button class="send" id="send" onclick="askAI()">Отправить ➤</button>
+</div>
+<input type="file" id="file" accept="image/*" onchange="selectPhoto(event)">
+</div>
+
+<div class="answer" id="answer">
+<h3>Ответ помощника</h3>
+<div id="answerText"></div>
+</div>
+
+<div class="section-title">
+<h3>📚 Быстрое закрепление</h3>
+<button onclick="toggleLearn()">Открыть</button>
+</div>
+<div class="panel" id="learn">
+<p>Проверь свои знания по материалам СДО.</p>
+<div class="learn-card">
+<b>Вопрос:</b>
+<p>Что такое наведённое напряжение?</p>
+<button onclick="showAnswer()">Показать ответ</button>
+<p id="learnAnswer" style="display:none;color:#ddd">Напряжение, возникающее в проводнике под воздействием электромагнитного поля.</p>
+</div>
+</div>
+
+<div class="section-title">
+<h3>🕘 История запросов</h3>
+<button onclick="toggleHistory()">Показать</button>
+</div>
+<div class="panel" id="historyList"></div>
+</main>
+<footer>RZD SDO AI · Учись быстрее</footer>
+
+<script>
+let photo=null;
+let historyData=JSON.parse(localStorage.getItem('rzdHistory')||'[]');
+
+function selectPhoto(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/'))return alert('Выбери изображение');
+ if(file.size>8*1024*1024)return alert('Максимальный размер фото 8 МБ');
+ const reader=new FileReader();
+ reader.onload=e=>{
+ photo=e.target.result;
+ document.getElementById('preview').src=photo;
+ document.getElementById('preview').style.display='block';
+ };
+ reader.readAsDataURL(file);
+}
+
+function voiceInput(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech)return alert('Голосовой ввод не поддерживается этим браузером');
+ const recognition=new Speech();
+ recognition.lang='ru-RU';
+ recognition.onresult=e=>{
+ document.getElementById('question').value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+
+async function askAI(){
+ const q=document.getElementById('question').value.trim();
+ if(!q&&!photo)return alert('Напиши вопрос или прикрепи фото');
+ alert('AI пока не подключён. Следующий шаг — подключение Gemini через защищённый сервер.');
+}
+
+function toggleLearn(){
+ const el=document.getElementById('learn');
+ el.style.display=el.style.display==='block'?'none':'block';
+}
+function showAnswer(){
+ document.getElementById('learnAnswer').style.display='block';
+}
+function toggleHistory(){
+ const el=document.getElementById('historyList');
+ el.style.display=el.style.display==='block'?'none':'block';
+ renderHistory();
+}
+function renderHistory(){
+ const el=document.getElementById('historyList');
+ el.innerHTML='';
+ historyData.slice(0,5).forEach((item,index)=>{
+ const row=document.createElement('div');
+ row.className='history-item';
+ const span=document.createElement('span');
+ span.textContent=item;
+ const del=document.createElement('button');
+ del.className='delete';
+ del.textContent='✕';
+ del.onclick=()=>{
+ historyData.splice(index,1);
+ localStorage.setItem('rzdHistory',JSON.stringify(historyData));
+ renderHistory();
+ };
+ row.append(span,del);
+ el.append(row);
+ });
+ if(historyData.length){
+ const clear=document.createElement('button');
+ clear.textContent='Очистить историю';
+ clear.onclick=()=>{
+ historyData=[];
+ localStorage.setItem('rzdHistory','[]');
+ renderHistory();
+ };
+ el.append(clear);
+ }else el.textContent='История пока пуста';
+}
+</script>
+</body>
+</html>
 
